@@ -1,0 +1,45 @@
+$kind: http-request
+name: Existing vehicle is found
+url: "{{baseUrl}}/vehicle/:id"
+method: GET
+pathVariables:
+  id: "{{vehicleID}}"
+auth:
+  type: jwt
+  credentials:
+    isSecretBase64Encoded: true
+    secret: "{{jwtSecret}}"
+    algorithm: HS256
+    payload: "{}"
+    addTokenTo: header
+    headerPrefix: Bearer
+    queryParamKey: token
+    header: "{}"
+scripts:
+  - type: afterResponse
+    code: "const qa_workshop_package = pm.require('@postvehicle-enterprise-team-77fc3a87-2ca1-4f9b-b281-00e5e990/qaworkshoppackage');\r
+
+      \r
+
+      pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const jsonData = pm.response.json();\r
+
+      \r
+
+      pm.test(\"VIN is valid\", function () {\r
+
+      \    pm.expect(qa_workshop_package.isValidVin(jsonData.vin)).to.be.true;\r
+
+      });"
+    language: text/javascript
+    packages:
+      "@postvehicle-enterprise-team-77fc3a87-2ca1-4f9b-b281-00e5e990/qaworkshoppackage":
+        id: 019ef5df-5793-7f83-95f2-480cb2b01b93
+order: 3908923185093733
